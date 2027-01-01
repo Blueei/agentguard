@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blueei-agentguard"
+version = "0.1.0"
+description = "Local-first safety primitives for AI-agent workflow jobs and structured policy checks"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name = "BLUEEI"}]
+keywords = ["agents", "workflow", "idempotency", "sqlite", "approval", "policy"]
+dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Software Development :: Libraries",
+]
+
+[project.scripts]
+agentguard = "blueei_agentguard.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Blueei/agentguard"
+Issues = "https://github.com/Blueei/agentguard/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
