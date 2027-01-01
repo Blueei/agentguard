@@ -1,0 +1,5 @@
+[
+  {"id":"current-disclosure","scope":"global","key":"disclosure.duration","effect":"set","value":1.5},
+  {"id":"legacy-disclosure","scope":"video","key":"disclosure.duration","effect":"set","value":3},
+  {"id":"gate","scope":"release","key":"publish","effect":"deny","value":"unapproved"}
+]
