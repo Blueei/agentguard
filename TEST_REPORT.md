@@ -19,10 +19,21 @@ tree with `src` on PYTHONPATH (not an installed wheel).
 - `python examples/demo.py`: synthetic workflow succeeded after an uncertain
   state and operator resolution; one intended sample policy conflict reported.
 
-## Not verified
+## GitHub publication verification
 
-- Public CI execution, package installation/build from PyPI, or operation on
-  Python 3.10/3.12. A CI matrix is configured but not yet run on GitHub.
+On 2026-12-31 (Vancouver local time), the public repository archive contained all
+17 intended public files, with no missing or extra files and no differences
+from the local source after line-ending normalization. All 22 tests and the
+synthetic demo passed again when executed from the extracted public archive.
+The first [GitHub Actions run](https://github.com/Blueei/agentguard/actions/runs/53075963479)
+completed successfully on Python 3.10, 3.12, and 3.14, including an editable
+package install. That run reported a Node.js action runtime deprecation warning;
+the CI action versions were subsequently updated.
+
+## Not verified by the initial local test
+
+- Package installation/build from PyPI. The initial local test did not evaluate
+  other Python versions; the subsequent public CI run did.
 - Multi-host coordination, real third-party side effects, authenticated
   reviewer separation, or guarantees beyond the documented local ledger.
 - Public adoption, external contributions, download counts or dependencies.
