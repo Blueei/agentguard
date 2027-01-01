@@ -1,5 +1,35 @@
 # Release verification records
 
+## v0.1.1 — post-publication verification, 2026-12-31 (Vancouver)
+
+- The [maintainer-authored patch PR](https://github.com/Blueei/agentguard/pull/1)
+  passed ten CI checks (push and pull request across Python 3.10–3.14).
+  The downloaded patch branch archive matched all 19 intended public files
+  after line-ending normalization, with no missing or extra files.
+- The [v0.1.1 GitHub release](https://github.com/Blueei/agentguard/releases/tag/v0.1.1)
+  points to merged commit `9dfd9d10c064d1ea1ab10d4e250d1675b753fec0`.
+- The [protected publishing run](https://github.com/Blueei/agentguard/actions/runs/53079262696)
+  successfully built, validated and published the tagged distributions using
+  Trusted Publishing and a scoped repository-owner deployment approval.
+- [PyPI v0.1.1](https://pypi.org/project/blueei-agentguard/0.1.1/#security)
+  verifies GitHub Actions provenance for both files. Their downloaded SHA-256
+  digests matched the attestations:
+  - Wheel: `02db4793f796ce9fcddb23123e41da72087791a31b16043a2506edcfcf133563`
+  - Source distribution: `7b4aa04d9a419819ce7953fd9e2455caca96da6b1100008ea533be989c3d5e0d`
+- All six package source files in both distributions matched the audited tree.
+  Source distribution README, LICENSE, pyproject.toml and test file matched;
+  neither distribution's file inventory contained the private planning file,
+  database files, or `.env` files. Wheel metadata confirmed MIT, Python 3.10+, version
+  0.1.1, and no declared runtime dependencies.
+- A fresh Windows Python 3.14.11 virtual environment installed the actual
+  downloaded wheel using `pip install --no-index`. All **29 tests** passed
+  against the installed package, and the synthetic demo and CLI help succeeded.
+
+The checks are reproducible functional and provenance checks, not an independent
+security certification or evidence of ecosystem adoption. No usage, external
+contribution or dependency figures are claimed. The earlier v0.1.0 release is
+historical; use v0.1.1 or later for the audit fixes.
+
 ## v0.1.1 patch — local source checks, 2026-12-31
 
 The v0.1.0 wheel downloaded from PyPI was installed without dependencies into
