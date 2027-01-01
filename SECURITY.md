@@ -6,10 +6,15 @@ exposed as a multi-tenant service without additional controls.
 
 ## Reporting a vulnerability
 
-After this repository is published, use GitHub private vulnerability reporting
-if enabled. If it is unavailable, request a private contact channel without
+Use GitHub private vulnerability reporting from the repository's Security tab
+if available. If it is unavailable, request a private contact channel without
 posting vulnerability details publicly. Include a minimal reproduction,
 affected version, expected behavior and suggested mitigation.
 
 Do not disclose credentials, user data or live provider tokens. There is no
 official response-time commitment or bug bounty at this stage.
+
+Claim tokens are local credentials. Protect access to the ledger file and avoid
+exposing CLI arguments, claim output, payloads or operator evidence containing
+sensitive information. Only one trusted host and a suitable local filesystem
+are supported; lease recovery is not external side-effect fencing.

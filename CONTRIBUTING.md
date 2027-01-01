@@ -6,7 +6,7 @@ We welcome contributions from developers building reliable agent workflows.
 
 1. Open an issue with a real workflow problem, a minimal reproduction and the
    expected behavior.
-2. Fork the public repository after it is published and create a focused branch.
+2. Fork [the public repository](https://github.com/Blueei/agentguard) and create a focused branch.
 3. Install the package locally: `python -m pip install -e .`.
 4. Run `python -m unittest discover -s tests -v`.
 5. Add a regression test and open a pull request explaining the change.

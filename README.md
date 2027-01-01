@@ -7,7 +7,7 @@ old instruction contradicts a newer rule, an automation can repeat an expensive
 or irreversible operation. AgentGuard provides local-first primitives to make
 those failure modes explicit.
 
-> Status: alpha (v0.1.0). Not a distributed workflow engine, security boundary,
+> Status: alpha (v0.1.x). Not a distributed workflow engine, security boundary,
 > or guarantee of exactly-once actions in external services.
 
 ## What it does
@@ -29,10 +29,10 @@ worker, not as a replacement for an orchestrator.
 ## Install from PyPI
 
 ```bash
-python -m pip install blueei-agentguard==0.1.0
+python -m pip install blueei-agentguard
 ```
 
-[View the v0.1.0 release on PyPI](https://pypi.org/project/blueei-agentguard/0.1.0/).
+[View the package and available releases on PyPI](https://pypi.org/project/blueei-agentguard/).
 
 ## Install from source
 
@@ -43,14 +43,20 @@ python -m pip install -e .
 ```
 
 You can also download a source archive and run the last two commands from
-its extracted project directory.
+its extracted project directory. Clone or download the repository to access the
+examples and test suite; they are not installed by the wheel.
 
 ## Python quickstart
 
 ```python
 from blueei_agentguard import Guard
 
-guard = Guard("workflow.sqlite3")
+from tempfile import TemporaryDirectory
+from pathlib import Path
+
+# Fresh, temporary database keeps the quickstart repeatable.
+directory = TemporaryDirectory()
+guard = Guard(Path(directory.name) / "workflow.sqlite3")
 job = guard.submit(
     "clip:demo:destination",
     {"asset_id": "demo", "destination": "test"},
@@ -70,6 +76,7 @@ assert guard.claim("worker-b") is None
 guard.finish(claim["id"], claim["token"],
              status="succeeded", result={"simulation": "complete"})
 print(guard.events(job["id"]))
+directory.cleanup()
 ```
 
 ## Policy conflict checker
@@ -109,8 +116,13 @@ the provider completed it. Never blindly retry:
 Expired leases are recovered only when `recover_expired()` is called. By
 default they become uncertain; only jobs opted into `retry_safe=True` requeue.
 Choose that opt-in only when the operation is actually safe to repeat.
+Every requeued approval-required job requires a new approval, including after
+automatic retry-safe lease recovery. Safeguard flags must be actual booleans;
+payloads, results and policy values must be JSON values with string object keys.
 
 ## Run the demonstration and tests
+
+From a source checkout after installing the package:
 
 ```bash
 python examples/demo.py
@@ -137,6 +149,10 @@ uncertain --(operator evidence)--> succeeded | failed | queued
   coordination, distributed fencing and network-share semantics are untested.
 - Worker tokens stop stale ledger writes, not external side effects. Use
   provider idempotency keys where offered and independently reconcile results.
+  Treat tokens as credentials; CLI arguments and claim output may be visible to
+  local process observers. Do not store secrets in payloads, results or evidence.
+- Leases use the system wall clock by default. Keep the host clock reliable;
+  abrupt clock adjustments can affect expiry timing.
 - The approval actor and evidence are caller-provided, not authenticated.
   Integrators must implement identity, access controls and reviewer separation.
 - The event log is an operational trace, not a tamper-proof audit record.
@@ -146,10 +162,10 @@ uncertain --(operator evidence)--> succeeded | failed | queued
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). High-priority contributions include
+See [CONTRIBUTING.md](https://github.com/Blueei/agentguard/blob/main/CONTRIBUTING.md). High-priority contributions include
 reproducible bug reports, adapter examples, property tests, and better recovery
 documentation. Please do not include credentials or live customer data.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/Blueei/agentguard/blob/main/LICENSE).
