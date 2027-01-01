@@ -1,6 +1,6 @@
 """Conservative conflict checks on explicit, structured policy declarations."""
 
-import json
+from ._json import encode_json
 
 
 class PolicyError(ValueError):
@@ -9,8 +9,8 @@ class PolicyError(ValueError):
 
 def _value(value):
     try:
-        return json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":"))
-    except (TypeError, ValueError) as exc:
+        return encode_json(value)
+    except (TypeError, ValueError, RecursionError) as exc:
         raise PolicyError("Rule values must be JSON serializable") from exc
 
 

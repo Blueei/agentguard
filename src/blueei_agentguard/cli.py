@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sqlite3
 import sys
 
 from .jobs import Guard, GuardError
@@ -81,7 +82,7 @@ def main(argv=None):
             data = guard.events(args.job_id)
         print(json.dumps(data, indent=2))
         return 0
-    except (GuardError, PolicyError, OSError) as exc:
+    except (GuardError, PolicyError, OSError, sqlite3.Error) as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)
         return 1
     except json.JSONDecodeError as exc:

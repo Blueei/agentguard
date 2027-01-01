@@ -39,6 +39,31 @@ class JobTests(unittest.TestCase):
         with self.assertRaises(GuardError):
             self.submit(retry_safe=True)
 
+    def test_safeguard_flags_require_actual_booleans(self):
+        for flag in ("retry_safe", "approval_required"):
+            for invalid in ("false", "true", 0, 1, None, []):
+                with self.subTest(flag=flag, invalid=invalid):
+                    with self.assertRaises(GuardError):
+                        self.submit(**{flag: invalid})
+        self.assertEqual(self.guard.list(), [])
+
+    def test_json_object_keys_and_non_json_types_rejected(self):
+        circular = []
+        circular.append(circular)
+        for invalid in ({1: "x"}, {"nested": [{1: "x"}]}, (1, 2), float("nan"), circular):
+            with self.subTest(type=type(invalid)):
+                with self.assertRaises(GuardError):
+                    self.guard.submit("job-1", invalid)
+        self.assertEqual(self.guard.list(), [])
+
+    def test_invalid_clock_rolls_back_transaction(self):
+        for invalid in (float("nan"), float("inf"), 10**1000, True, "100"):
+            with self.subTest(type=type(invalid)):
+                self.now = invalid
+                with self.assertRaises(GuardError):
+                    self.submit()
+        self.assertEqual(self.guard.list(), [])
+
     def test_approval_blocks_claim(self):
         job = self.submit()
         self.assertIsNone(self.guard.claim("worker"))
@@ -94,6 +119,20 @@ class JobTests(unittest.TestCase):
         self.assertEqual(self.guard.recover_expired(), [{"id": job["id"], "status": "queued"}])
         self.assertEqual(self.guard.claim("other")["attempts"], 2)
 
+    def test_safe_expiry_requires_fresh_approval_when_enabled(self):
+        job = self.submit(retry_safe=True)
+        self.guard.approve(job["id"], actor="qa", evidence="first review")
+        claim = self.guard.claim("first", lease_seconds=1)
+        self.now += 1
+        self.assertEqual(self.guard.recover_expired(), [{"id": job["id"], "status": "queued"}])
+        self.assertIsNone(self.guard.get(job["id"])["approved_by"])
+        self.assertIsNone(self.guard.claim("second"))
+        self.guard.approve(job["id"], actor="qa", evidence="second review")
+        retry = self.guard.claim("second")
+        self.assertEqual(retry["attempts"], 2)
+        with self.assertRaises(GuardError):
+            self.guard.finish(claim["id"], claim["token"], status="succeeded", result={})
+
     def test_renewal(self):
         self.submit(approval_required=False)
         job = self.guard.claim("worker", lease_seconds=3)
@@ -129,8 +168,22 @@ class JobTests(unittest.TestCase):
 
     def test_invalid_lease(self):
         self.submit(approval_required=False)
+        for invalid in (0, -1, True, "60", float("nan"), float("inf"), 86401):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(GuardError):
+                    self.guard.claim("worker", lease_seconds=invalid)
+        claim = self.guard.claim("worker")
         with self.assertRaises(GuardError):
-            self.guard.claim("worker", lease_seconds=0)
+            self.guard.renew(claim["id"], claim["token"], lease_seconds=True)
+
+    def test_invalid_transition_data_has_no_side_effect(self):
+        self.submit(approval_required=False)
+        claim = self.guard.claim("worker")
+        with self.assertRaises(GuardError):
+            self.guard.finish(claim["id"], claim["token"], status=[], result={})
+        with self.assertRaises(GuardError):
+            self.guard.finish(claim["id"], claim["token"], status="succeeded", result={1: "invalid"})
+        self.assertEqual(self.guard.get(claim["id"])["status"], "running")
 
 
 def rule(id, scope, key, effect, value):
@@ -164,6 +217,12 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaises(PolicyError):
             check_policies([{"id": "missing"}])
 
+    def test_non_json_policy_values_rejected(self):
+        for invalid in ({1: "x"}, (1, 2), float("nan")):
+            with self.subTest(type=type(invalid)):
+                with self.assertRaises(PolicyError):
+                    check_policies([rule("a", "global", "x", "set", invalid)])
+
 
 class CliTests(unittest.TestCase):
     def test_conflicting_policies_exit_2(self):
@@ -175,6 +234,14 @@ class CliTests(unittest.TestCase):
                                     capture_output=True, text=True, check=False)
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertEqual(len(json.loads(result.stdout)["conflicts"]), 1)
+
+    def test_database_error_is_reported_as_json(self):
+        with tempfile.TemporaryDirectory() as path:
+            database = Path(path) / "missing" / "ledger.sqlite3"
+            result = subprocess.run([sys.executable, "-m", "blueei_agentguard", "--db", str(database), "list"],
+                                    capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("error", json.loads(result.stderr))
 
 
 if __name__ == "__main__":
