@@ -26,7 +26,15 @@ Runs on Python 3.10+ using only the standard library. No API keys, model calls,
 network service, or telemetry. Designed as a library to integrate into a
 worker, not as a replacement for an orchestrator.
 
-## Install locally
+## Install from PyPI
+
+```bash
+python -m pip install blueei-agentguard==0.1.0
+```
+
+[View the v0.1.0 release on PyPI](https://pypi.org/project/blueei-agentguard/0.1.0/).
+
+## Install from source
 
 ```bash
 git clone https://github.com/Blueei/agentguard.git
@@ -35,8 +43,7 @@ python -m pip install -e .
 ```
 
 You can also download a source archive and run the last two commands from
-its extracted project directory. The distribution name is proposed, not a
-claim that it is currently available on PyPI.
+its extracted project directory.
 
 ## Python quickstart
 
